@@ -14,7 +14,7 @@ from rerankers import Reranker
 from .code_parser import CodeParser
 from .embedder import CodeEmbedder
 from ..storage.base import VectorStore
-from ..utils.generate_summary import generate_code_summary
+from ..utils.generate_summary import generate_code_summary, generate_file_summary
 from ..config import DEFAULT_EXCLUDE_DIRS, DEFAULT_EXCLUDE_EXTENSIONS, DEFAULT_BATCH_SIZE, DEFAULT_MODEL, API_KEY
 
 class Repository:
@@ -115,6 +115,21 @@ class Repository:
         for i, file_path in enumerate(files, 1):
             try:
                 self._log(f"Processing file {i}/{total_files}: {file_path}")
+                
+                # Read the entire file content for file-level summary
+                with open(file_path, 'r', encoding='utf-8') as f:
+                    file_content = f.read()
+                
+                # Generate file-level summary if code summaries are enabled
+                file_summary = None
+                if self.use_code_summaries:
+                    try:
+                        self._log(f"Generating file-level summary for {file_path}")
+                        file_summary = generate_file_summary(file_content, str(file_path), self.model, self.api_key)
+                        self._log(f"Generated file summary: {file_summary[:100]}...")
+                    except Exception as e:
+                        self._log(f"Failed to generate file summary: {str(e)}")
+                
                 file_chunks = self.parser.parse_file(file_path)
                 
                 if not file_chunks:
@@ -129,11 +144,15 @@ class Repository:
                     # Generate summary if enabled
                     if self.use_code_summaries:
                         try:
-                            summary = generate_code_summary(chunk_text, self.model, self.api_key)
+                            # Pass file context to chunk summary generation
+                            summary = generate_code_summary(chunk_text, self.model, self.api_key, file_summary)
                             chunks.append(summary)
                             # Store both summary and original code in metadata
                             chunk_metadata['summary'] = summary
                             chunk_metadata['content'] = chunk_text
+                            # Also store file summary in metadata for reference
+                            if file_summary:
+                                chunk_metadata['file_summary'] = file_summary
                         except Exception as e:
                             self._log(f"Failed to generate summary, using raw code: {str(e)}")
                             # Fall back to using raw code if summary generation fails

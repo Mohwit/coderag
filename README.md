@@ -82,6 +82,39 @@ repo = Repository(
 )
 ```
 
+When code summarization is enabled, CodeRAG now generates two levels of summaries:
+
+1. **File-level summaries**: Overview of the entire file's purpose and structure
+2. **Chunk-level summaries**: Detailed summaries of individual code chunks, enhanced with file context
+
+This dual-level approach provides better semantic understanding and more accurate search results by considering both the local context of a code chunk and its role within the larger file structure.
+
+#### File Context Summary Example
+
+```python
+from coderag import generate_file_summary, generate_code_summary
+
+# Generate file-level summary
+file_summary = generate_file_summary(file_content, "repository.py")
+
+# Generate chunk summary with file context
+chunk_summary = generate_code_summary(chunk_code, file_context=file_summary)
+```
+
+The enhanced summaries are stored in metadata for improved search capabilities:
+
+```python
+# Example metadata structure
+{
+    'file_path': 'repository.py',
+    'type': 'method',
+    'name': 'index',
+    'summary': 'Method that indexes the entire repository...',
+    'file_summary': 'Main repository indexing module...',
+    'content': 'def index(self, batch_size: int = DEFAULT_BATCH_SIZE)...'
+}
+```
+
 ### Custom Embeddings
 
 You can provide your own embedding model:

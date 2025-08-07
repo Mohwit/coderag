@@ -18,7 +18,7 @@ def main():
     
     # Initialize the repository handler
     repo = Repository(
-        repo_path="./coderag",  # Path to the repository you want to index
+        repo_path="/Users/cgupta/Documents/coderag",  # Path to the repository you want to index
         vector_store=vector_store,
         use_code_summaries=True,  # Enable code summarization
         model="claude-3-5-sonnet-20240620",

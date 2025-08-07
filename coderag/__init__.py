@@ -20,7 +20,7 @@ from .indexer.code_parser import CodeParser
 from .storage.base import VectorStore
 from .storage.chromadb import ChromaDBStore
 from .storage.pinecone import PineconeStore
-from .utils.generate_summary import generate_code_summary
+from .utils.generate_summary import generate_code_summary, generate_file_summary
 from .config import LANGUAGE_CONFIGS
 
 __version__ = "0.1.0"
@@ -33,5 +33,6 @@ __all__ = [
     "ChromaDBStore",
     "PineconeStore",
     "generate_code_summary",
+    "generate_file_summary",
     "LANGUAGE_CONFIGS",
 ]
